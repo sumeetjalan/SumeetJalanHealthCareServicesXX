@@ -44,6 +44,8 @@ class _Counters:
         self.latency_sum = 0.0
         self.buckets = {b: 0 for b in (50, 100, 250, 500, 1000, 2500, 5000)}
         self.inflight = 0
+        self.query_inflight = 0
+        self.shed = 0
 
     def observe(self, path: str, status: int, ms: float) -> None:
         with self.lock:
@@ -83,6 +85,8 @@ def ensure_tenant(tenant: str) -> bool:
 async def lifespan(app: FastAPI):
     ensure_tenant(settings.default_tenant)
     build_graph()                                  # compile once, outside the first request
+    from src.ingestion.embed import get_embedder   # load + warm the embedding model so the first user request
+    get_embedder().embed(["warm-up"], query=True)  # does not pay a ~10 s cold start (bypasses the query-vector cache)
     yield
     observability.flush()
 
@@ -93,18 +97,32 @@ app = FastAPI(title="Healthcare Graph RAG", version="1.0", lifespan=lifespan)
 @app.middleware("http")
 async def timing(request: Request, call_next):
     rid, t0 = uuid.uuid4().hex[:12], time.perf_counter()
+    is_query = request.url.path == "/query"
     with counters.lock:
-        counters.inflight += 1
+        if is_query and 0 < settings.max_inflight_queries <= counters.query_inflight:
+            counters.shed += 1
+            shed = True
+        else:
+            shed = False
+            counters.inflight += 1
+            counters.query_inflight += is_query
+    if shed:                                       # admission control: fail fast instead of queueing into timeouts
+        sre.record_signal("overload_shed")
+        counters.observe("/query", 503, 0.0)
+        return JSONResponse({"detail": "overloaded, retry shortly", "request_id": rid}, status_code=503,
+                            headers={"Retry-After": "1"})
     try:
         resp = await call_next(request)
     except Exception:
         with counters.lock:
             counters.inflight -= 1
+            counters.query_inflight -= is_query
         counters.observe(request.url.path, 500, (time.perf_counter() - t0) * 1000)
         return JSONResponse({"detail": "internal error", "request_id": rid}, status_code=500)
     ms = (time.perf_counter() - t0) * 1000
     with counters.lock:
         counters.inflight -= 1
+        counters.query_inflight -= is_query
     counters.observe(request.url.path if request.url.path in ("/query", "/health", "/metrics") else "other", resp.status_code, ms)
     resp.headers["X-Request-ID"], resp.headers["X-Process-Time-ms"] = rid, f"{ms:.1f}"
     return resp
@@ -135,7 +153,8 @@ def metrics() -> str:
     with c.lock:
         L += [f'hgr_http_requests_total{{path="{p}"}} {n}' for p, n in sorted(c.requests.items())]
         L += ["# TYPE hgr_http_errors_total counter", f"hgr_http_errors_total {c.errors}",
-              "# TYPE hgr_inflight gauge", f"hgr_inflight {c.inflight}", "# TYPE hgr_query_latency_ms histogram"]
+              "# TYPE hgr_inflight gauge", f"hgr_inflight {c.inflight}",
+              "# TYPE hgr_queries_shed_total counter", f"hgr_queries_shed_total {c.shed}", "# TYPE hgr_query_latency_ms histogram"]
         L += [f'hgr_query_latency_ms_bucket{{le="{b}"}} {n}' for b, n in c.buckets.items()]
         L += [f'hgr_query_latency_ms_sum {c.latency_sum:.1f}', f'hgr_query_latency_ms_count {c.requests.get("/query", 0)}']
     L += ["# TYPE hgr_sre_p95_ms gauge", f"hgr_sre_p95_ms {snap['p95_ms']}",

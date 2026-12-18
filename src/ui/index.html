@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Healthcare Graph RAG</title>
+<link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+<header>
+  <h1>Healthcare Graph RAG</h1>
+  <span id="health" class="pill">checking…</span>
+  <nav>
+    <button data-tab="ask" class="active">Ask</button>
+    <button data-tab="graph">3D graph</button>
+    <button data-tab="dag">LangGraph DAG</button>
+    <button data-tab="ops">Observability / SRE / RCA</button>
+  </nav>
+</header>
+
+<main>
+  <section id="ask" class="tab active">
+    <form id="qform">
+      <input id="q" maxlength="2000" value="Does rivaroxaban need prior authorization for stage 4 CKD?" aria-label="Clinical question">
+      <select id="hops" aria-label="Max hops"><option value="">hops: default</option><option>1</option><option>2</option><option>3</option></select>
+      <button type="submit">Ask</button>
+    </form>
+    <pre id="answer" class="box">Ask a drug-safety, clinical or reimbursement question. Answers are cited from the knowledge graph only.</pre>
+    <details><summary>Raw response</summary><pre id="raw" class="box"></pre></details>
+  </section>
+
+  <section id="graph" class="tab">
+    <p class="hint">Drag to rotate, wheel to zoom. Node colour = entity type.</p>
+    <canvas id="g3d" width="1000" height="600"></canvas>
+    <div id="legend"></div>
+  </section>
+
+  <section id="dag" class="tab">
+    <canvas id="dagc" width="1000" height="520"></canvas>
+    <p class="hint">Dashed edges are conditional (cache hit, guard block, retry).</p>
+  </section>
+
+  <section id="ops" class="tab">
+    <div id="tiles"></div>
+    <h3>Recent SRE incidents</h3>
+    <pre id="incidents" class="box"></pre>
+    <h3>Latest RCA report</h3>
+    <pre id="rca" class="box"></pre>
+  </section>
+</main>
+<script src="/ui/app.js"></script>
+</body>
+</html>

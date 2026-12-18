@@ -83,18 +83,59 @@ class _RedisBackend:
 
 
 class SemanticCache:
+    """Cosine-similarity answer cache, tenant-scoped.
+
+    In-process backend: a per-tenant numpy matrix of unit vectors, so a lookup is one matrix-vector product
+    (the previous design JSON-decoded every stored 768-float vector on every request, which made lookup cost grow
+    with the number of cached answers and dominated latency under load). Entries expire by TTL and each tenant is
+    capped at `cache_max_entries` (oldest evicted first).
+    Redis backend: entries live in Redis (shared across replicas) and lookups scan them.
+    """
+
     def __init__(self, backend, threshold: float | None = None, ttl: int | None = None):
         self.b = backend
         self.threshold = settings.cache_threshold if threshold is None else threshold
         self.ttl = settings.cache_ttl_seconds if ttl is None else ttl
         self.hits = self.misses = 0
+        self._local = isinstance(backend, _MemoryBackend)
+        self._lock = threading.Lock()
+        self._idx: dict[str, dict] = {}        # tenant -> {"mat": (n,d) float32, "hops": [...], "exp": [...], "payload": [...]}
 
     @staticmethod
     def _bucket(tenant: str) -> str:
         return f"sc:{tenant}"
 
+    @staticmethod
+    def _unit(vec) -> np.ndarray:
+        v = np.asarray(vec, dtype=np.float32)
+        n = float(np.linalg.norm(v))
+        return v / n if n else v
+
     def lookup(self, tenant: str, vec: np.ndarray, min_hops: int = 1) -> dict | None:
         """Best entry with cosine >= threshold computed under the same tenant and answered with >= min_hops."""
+        best, best_s = (self._lookup_local if self._local else self._lookup_scan)(tenant, vec, min_hops)
+        if best is not None and best_s >= self.threshold:
+            self.hits += 1
+            return {**best, "cache_similarity": round(best_s, 4)}
+        self.misses += 1
+        return None
+
+    def _lookup_local(self, tenant, vec, min_hops):
+        with self._lock:                        # snapshot references only; the matrix is replaced, never mutated in place
+            ix = self._idx.get(tenant)
+            if not ix or not len(ix["payload"]):
+                return None, -1.0
+            mat, hops, exp, payload = ix["mat"], ix["hops"], ix["exp"], ix["payload"]
+        now = time.time()
+        sims = mat @ self._unit(vec)
+        ok = (np.asarray(hops) >= min_hops) & (np.asarray(exp) > now)
+        if not ok.any():
+            return None, -1.0
+        sims = np.where(ok, sims, -2.0)
+        i = int(np.argmax(sims))
+        return payload[i], float(sims[i])
+
+    def _lookup_scan(self, tenant, vec, min_hops):
         best, best_s = None, -1.0
         for raw in self.b.scan(self._bucket(tenant)):
             e = json.loads(raw)
@@ -102,16 +143,23 @@ class SemanticCache:
                 continue
             s = _cos(np.asarray(e["vec"], dtype=np.float32), vec)
             if s > best_s:
-                best, best_s = e, s
-        if best is not None and best_s >= self.threshold:
-            self.hits += 1
-            return {**best["payload"], "cache_similarity": round(best_s, 4)}
-        self.misses += 1
-        return None
+                best, best_s = e["payload"], s
+        return best, best_s
 
     def store(self, tenant: str, query: str, vec: np.ndarray, payload: dict, hops: int) -> None:
-        entry = {"vec": [float(x) for x in vec], "payload": payload, "hops": hops}
-        self.b.put(self._bucket(tenant), uuid.uuid4().hex, json.dumps(entry, default=str), self.ttl)
+        if not self._local:
+            entry = {"vec": [float(x) for x in vec], "payload": payload, "hops": hops}
+            self.b.put(self._bucket(tenant), uuid.uuid4().hex, json.dumps(entry, default=str), self.ttl)
+            return
+        now, row = time.time(), self._unit(vec)[None, :]
+        with self._lock:
+            ix = self._idx.get(tenant) or {"mat": np.empty((0, row.shape[1]), np.float32), "hops": [], "exp": [], "payload": []}
+            keep = [i for i, e in enumerate(ix["exp"]) if e > now]               # drop expired
+            keep = keep[-(settings.cache_max_entries - 1):] if settings.cache_max_entries > 0 else keep
+            self._idx[tenant] = {"mat": np.vstack([ix["mat"][keep], row]),
+                                 "hops": [ix["hops"][i] for i in keep] + [hops],
+                                 "exp": [ix["exp"][i] for i in keep] + [now + self.ttl],
+                                 "payload": [ix["payload"][i] for i in keep] + [payload]}
 
     @property
     def hit_ratio(self) -> float:

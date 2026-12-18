@@ -82,6 +82,16 @@ def rank_causes(state: RCAState) -> dict:
     def add(name, score, evidence, remediation):
         causes.append({"cause": name, "score": round(score, 2), "evidence": evidence, "remediation": remediation})
 
+    if "overload" in str(a.get("detail", "")).lower():
+        top = max(f["stage_share"].items(), key=lambda kv: kv[1])[0] if f["stage_share"] else "n/a"
+        add("Capacity saturation: request queueing beyond what one replica can serve", 0.9,
+            [a["detail"], f"service-time P95 {f['p95_ms']} ms is measured inside the pipeline and excludes queue wait, so "
+                          "client-side latency is far higher than this figure",
+             f"largest pipeline stage by mean time: '{top}'; cache hit ratio {f['cache_hit_ratio']:.0%}"],
+            ["Scale out: raise min/max replicas and lower the HTTP-concurrency scale rule so new replicas start earlier.",
+             "Move query embedding (bge on CPU, ~100 ms per uncached query) to a dedicated/quantised/GPU endpoint.",
+             "Share the semantic cache across replicas (HGR_REDIS_URL) so repeat queries do not re-embed or re-retrieve.",
+             "Keep admission control on (HGR_MAX_INFLIGHT_QUERIES): shedding fast with 503 + Retry-After beats timeouts."])
     if f["rate_limited"] or a["type"] == "llm_rate_limit":
         add("LLM provider rate limiting (HTTP 429)", 0.6 + min(0.35, f["rate_limited"] / max(1, f["requests"])),
             [f"{f['rate_limited']} of {f['requests']} recent requests failed with a rate-limit error",

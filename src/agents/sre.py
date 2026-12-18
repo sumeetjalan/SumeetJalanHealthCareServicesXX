@@ -29,7 +29,7 @@ class SREAgent:
                  on_alert: Callable[[dict], None] | None = None):
         self.rt, self.clock, self.on_alert = rt, clock, on_alert
         self.window: deque[dict] = deque(maxlen=settings.sre_window)
-        self.signals: deque[tuple[float, str]] = deque(maxlen=200)
+        self.signals: deque[tuple[float, str]] = deque(maxlen=500)
         self.opened_at = 0.0
         self.last_alert: dict[str, float] = {}
         self.incidents: list[dict] = []
@@ -92,6 +92,10 @@ class SREAgent:
             p95, errs = self.p95(), self.error_rate()
             cosmos = sum(1 for t, k in self.signals if k == "cosmos_throttle" and now - t <= 30)
 
+            shed = sum(1 for t, k in self.signals if k == "overload_shed" and now - t <= settings.sre_overload_window_seconds)
+            if self.rt.breaker == "closed" and shed >= settings.sre_overload_shed_threshold:
+                actions.append(self._open(f"sustained overload: {shed} requests shed by admission control in "
+                                          f"{settings.sre_overload_window_seconds:.0f}s (queueing, not service time, is the bottleneck)", locals()))
             if self.rt.breaker == "closed" and enough and errs >= settings.sre_error_rate_open:
                 actions.append(self._open(f"error rate {errs:.0%} over last {len(self._recent())} requests", locals()))
             if enough and self.rate_limit_count() >= 3 and not self.rt.use_fallback_model:

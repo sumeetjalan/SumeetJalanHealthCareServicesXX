@@ -320,3 +320,45 @@ def test_rca_respects_explicit_empty_incident_list():
     telemetry.append("incidents", {"type": "stale", "detail": "should not appear"})
     out = rca.run({"id": "i", "type": "p95_breach", "severity": "low", "detail": "d", "actions": []}, traces(3), [])
     assert "should not appear" not in out["report"]
+
+
+# ---- Phase 4: admission control + overload handling ----
+def test_sustained_load_shedding_opens_breaker():
+    alerts = []
+    a, rt, clk = mk(alerts)
+    for _ in range(settings.sre_overload_shed_threshold - 1):
+        a.record_signal("overload_shed")
+    assert rt.breaker == "closed"                       # below threshold
+    a.record_signal("overload_shed")
+    assert rt.breaker == "open" and rt.cache_only
+    assert "overload" in [x for x in alerts if x["type"] == "breaker_open"][0]["detail"]
+
+
+def test_old_shed_signals_do_not_open_breaker():
+    a, rt, clk = mk([])
+    for _ in range(settings.sre_overload_shed_threshold - 1):
+        a.record_signal("overload_shed")
+    clk.t += settings.sre_overload_window_seconds + 1   # first burst ages out of the window
+    a.record_signal("overload_shed"); a.record_signal("overload_shed")
+    assert rt.breaker == "closed"
+
+
+def test_rca_names_capacity_saturation_for_overload_alert():
+    alert = {"id": "i", "type": "breaker_open", "severity": "critical", "actions": [],
+             "detail": "Circuit breaker opened: sustained overload: 25 requests shed by admission control in 10s"}
+    rep = rca.run(alert, traces(12), [])["report"]
+    assert "Capacity saturation" in rep and "Scale out" in rep
+
+
+def test_api_sheds_excess_queries_with_503_and_retry_after(monkeypatch):
+    from fastapi.testclient import TestClient
+    from src.api.main import app, counters
+    monkeypatch.setattr(settings, "max_inflight_queries", 2)
+    monkeypatch.setattr(counters, "query_inflight", 2)     # two requests already being served
+    with TestClient(app) as c:
+        before = counters.shed
+        r = c.post("/query", json={"query": "Which enzyme metabolizes warfarin?"})
+        assert r.status_code == 503 and r.headers["Retry-After"] == "1" and counters.shed == before + 1
+        assert c.get("/health").status_code == 200          # other endpoints are never shed
+        monkeypatch.setattr(counters, "query_inflight", 0)
+        assert c.post("/query", json={"query": "Which enzyme metabolizes warfarin?"}).status_code == 200

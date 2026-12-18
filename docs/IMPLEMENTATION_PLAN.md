@@ -27,15 +27,16 @@ Build, stress-test and deploy a Healthcare Graph RAG platform. It answers multi-
 | CO-STAR prompt, LLM wrapper, hybrid retrieval (RRF, BFS, pruning) | Done | `src/graph/costar.py`, `llm.py`, `retrieval.py` |
 | SRE runtime knobs | Done | `src/runtime.py` |
 | Phase 1 unit tests | Done | `tests/unit/test_phase1.py` |
-| LangGraph nodes and StateGraph builder | Todo | `src/graph/nodes/` |
-| MCP servers (3) | Todo | `src/mcp_servers/` |
-| `@tool` functions (3) | Todo | `src/tools/` |
-| Token optimization: cache, pruning stats, code graph | Todo | `src/optimization/` |
-| Four agents | Todo | `src/agents/` |
-| FastAPI service and UI | Todo | `src/api/`, `src/ui/` |
-| Red Team suite | Todo | `tests/red_team/` |
-| k6 and JMeter | Todo | `tests/load/` |
-| Dockerfile, README, RCA report | Todo | repo root, `docs/` |
+| LangGraph nodes and StateGraph builder | Done | `src/graph/nodes/` |
+| MCP servers (3), `@tool` functions (3) | Done | `src/mcp_servers/`, `src/tools/` |
+| Token optimization: cache, pruning stats, code graph | Done (cache reworked in Phase 4) | `src/optimization/` |
+| Four agents | Done | `src/agents/` |
+| Red Team suite | Done: 0% PHI leakage, 0% jailbreak bypass | `tests/red_team/` |
+| FastAPI service (admission control, warm-up) and UI | Done, local only | `src/api/`, `src/ui/` |
+| k6 and JMeter | Written; k6 run locally (thresholds failed, see report); JMeter never run | `tests/load/` |
+| Dockerfile, Azure deploy script | Written, never built or run | `Dockerfile`, `infra/deploy_azure.sh` |
+| Azure deployment, live load tests | **Not done** (no Azure access here) | |
+| README, KPI evidence table | Todo (Phase 5) | repo root |
 
 ## 3. Target architecture
 

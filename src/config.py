@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     # --- MCP / caching / telemetry ---
     mcp_mode: str = "inproc"                   # inproc: call the functions the MCP servers wrap | stdio: real MCP sessions
     cache_ttl_seconds: int = 3600              # semantic (answer) cache
+    cache_max_entries: int = 5000              # per-tenant cap on in-process semantic-cache entries (oldest evicted)
     subgraph_ttl_seconds: int = 900            # 2-hop subgraph cache
     telemetry_dir: str = "data/telemetry"
     # --- SRE agent thresholds ---
@@ -47,6 +48,8 @@ class Settings(BaseSettings):
     sre_window: int = 50                       # rolling request window
     sre_min_samples: int = 10
     sre_error_rate_open: float = 0.5           # open breaker at >= 50% errors over the recent window
+    sre_overload_shed_threshold: int = 20      # requests shed by admission control within the window -> open the breaker
+    sre_overload_window_seconds: float = 10.0
     sre_cooldown_seconds: float = 30.0         # open -> half_open
     sre_alert_cooldown_seconds: float = 30.0   # de-duplicate identical alerts
     rca_report_path: str = "docs/RCA_report.md"
@@ -54,6 +57,8 @@ class Settings(BaseSettings):
     chaos_llm_fail_rate: float = 0.0           # fraction of LLM calls raising a 429-style RateLimitError
     chaos_llm_latency_ms: int = 0              # extra latency per LLM call
     measure_token_baseline: bool = True        # re-run an unpruned traversal per query to log exact token savings
+
+    max_inflight_queries: int = 64             # admission control: concurrent /query requests before shedding (0 = unlimited)
 
     default_tenant: str = "hospital_demo"
     data_dir: str = "data/seed"
