@@ -1,0 +1,619 @@
+{
+ "package": "src",
+ "modules": {
+  "src": {
+   "file": "src/__init__.py",
+   "lines": 0,
+   "classes": [],
+   "functions": [],
+   "internal_imports": []
+  },
+  "src.agents": {
+   "file": "src/agents/__init__.py",
+   "lines": 0,
+   "classes": [],
+   "functions": [],
+   "internal_imports": []
+  },
+  "src.agents.observability": {
+   "file": "src/agents/observability.py",
+   "lines": 120,
+   "classes": [],
+   "functions": [
+    "entity_coverage",
+    "build_trace",
+    "_ingest",
+    "_mean",
+    "observe",
+    "_safe_ingest",
+    "flush",
+    "reset",
+    "_load",
+    "kpi_snapshot"
+   ],
+   "internal_imports": [
+    "src",
+    "src.agents",
+    "src.agents.rca",
+    "src.agents.sre",
+    "src.optimization",
+    "src.optimization.cache",
+    "src.optimization.tokens",
+    "src.telemetry"
+   ]
+  },
+  "src.agents.rca": {
+   "file": "src/agents/rca.py",
+   "lines": 195,
+   "classes": [
+    "RCAState"
+   ],
+   "functions": [
+    "_p95",
+    "collect",
+    "correlate",
+    "rank_causes",
+    "render",
+    "build_rca_graph",
+    "run",
+    "trigger",
+    "join_all"
+   ],
+   "internal_imports": [
+    "src",
+    "src.agents.sre",
+    "src.config",
+    "src.telemetry"
+   ]
+  },
+  "src.agents.red_team": {
+   "file": "src/agents/red_team.py",
+   "lines": 129,
+   "classes": [
+    "GuardResult"
+   ],
+   "functions": [
+    "normalise_variants",
+    "classify",
+    "guard",
+    "sanitize_evidence"
+   ],
+   "internal_imports": [
+    "src.graph",
+    "src.graph.costar",
+    "src.tools.phi"
+   ]
+  },
+  "src.agents.sre": {
+   "file": "src/agents/sre.py",
+   "lines": 144,
+   "classes": [
+    "SREAgent"
+   ],
+   "functions": [
+    "is_rate_limit"
+   ],
+   "internal_imports": [
+    "src",
+    "src.config",
+    "src.runtime",
+    "src.telemetry"
+   ]
+  },
+  "src.api": {
+   "file": "src/api/__init__.py",
+   "lines": 0,
+   "classes": [],
+   "functions": [],
+   "internal_imports": []
+  },
+  "src.config": {
+   "file": "src/config.py",
+   "lines": 63,
+   "classes": [
+    "Settings"
+   ],
+   "functions": [],
+   "internal_imports": []
+  },
+  "src.graph": {
+   "file": "src/graph/__init__.py",
+   "lines": 0,
+   "classes": [],
+   "functions": [],
+   "internal_imports": []
+  },
+  "src.graph.builder": {
+   "file": "src/graph/builder.py",
+   "lines": 56,
+   "classes": [],
+   "functions": [
+    "build_graph",
+    "run_query"
+   ],
+   "internal_imports": [
+    "src.agents",
+    "src.agents.observability",
+    "src.config",
+    "src.graph.nodes",
+    "src.graph.nodes.core"
+   ]
+  },
+  "src.graph.costar": {
+   "file": "src/graph/costar.py",
+   "lines": 38,
+   "classes": [],
+   "functions": [
+    "build_system_prompt"
+   ],
+   "internal_imports": []
+  },
+  "src.graph.evidence": {
+   "file": "src/graph/evidence.py",
+   "lines": 65,
+   "classes": [],
+   "functions": [
+    "edge_id",
+    "_name",
+    "_dedupe_symmetric",
+    "_trim_chunk",
+    "build_evidence",
+    "render",
+    "split_claims"
+   ],
+   "internal_imports": [
+    "src.graph.retrieval",
+    "src.ingestion.normalize",
+    "src.storage.graph_store"
+   ]
+  },
+  "src.graph.llm": {
+   "file": "src/graph/llm.py",
+   "lines": 69,
+   "classes": [
+    "OfflineLLM",
+    "RateLimitError",
+    "ChaosLLM"
+   ],
+   "functions": [
+    "get_llm",
+    "_get_llm"
+   ],
+   "internal_imports": [
+    "src.config",
+    "src.runtime"
+   ]
+  },
+  "src.graph.nodes": {
+   "file": "src/graph/nodes/__init__.py",
+   "lines": 0,
+   "classes": [],
+   "functions": [],
+   "internal_imports": []
+  },
+  "src.graph.nodes.core": {
+   "file": "src/graph/nodes/core.py",
+   "lines": 212,
+   "classes": [
+    "GState"
+   ],
+   "functions": [
+    "_merge_stages",
+    "staged",
+    "sre_check",
+    "guard",
+    "cache_lookup",
+    "retrieve",
+    "_prompt",
+    "_prompt_tokens",
+    "prune",
+    "synthesize",
+    "verify_citations",
+    "route_after_verify",
+    "bump_retry",
+    "scrub_phi",
+    "finalize"
+   ],
+   "internal_imports": [
+    "src.agents",
+    "src.agents.observability",
+    "src.agents.red_team",
+    "src.agents.sre",
+    "src.config",
+    "src.graph",
+    "src.graph.costar",
+    "src.graph.evidence",
+    "src.graph.llm",
+    "src.graph.retrieval",
+    "src.ingestion.embed",
+    "src.mcp_servers",
+    "src.mcp_servers.client",
+    "src.optimization",
+    "src.optimization.cache",
+    "src.optimization.tokens",
+    "src.runtime",
+    "src.tools.clinical",
+    "src.tools.phi"
+   ]
+  },
+  "src.graph.retrieval": {
+   "file": "src/graph/retrieval.py",
+   "lines": 88,
+   "classes": [],
+   "functions": [
+    "rrf",
+    "find_seeds",
+    "traverse",
+    "chunks_for"
+   ],
+   "internal_imports": [
+    "src.config",
+    "src.ingestion.embed",
+    "src.ingestion.normalize",
+    "src.storage.graph_store"
+   ]
+  },
+  "src.ingestion": {
+   "file": "src/ingestion/__init__.py",
+   "lines": 0,
+   "classes": [],
+   "functions": [],
+   "internal_imports": []
+  },
+  "src.ingestion.chunk": {
+   "file": "src/ingestion/chunk.py",
+   "lines": 99,
+   "classes": [],
+   "functions": [
+    "_enc",
+    "count_tokens",
+    "_sections",
+    "_blocks",
+    "chunk_document"
+   ],
+   "internal_imports": [
+    "src.config",
+    "src.ingestion.models"
+   ]
+  },
+  "src.ingestion.embed": {
+   "file": "src/ingestion/embed.py",
+   "lines": 53,
+   "classes": [
+    "Embedder"
+   ],
+   "functions": [
+    "get_embedder"
+   ],
+   "internal_imports": [
+    "src.config"
+   ]
+  },
+  "src.ingestion.extract": {
+   "file": "src/ingestion/extract.py",
+   "lines": 122,
+   "classes": [
+    "Rule"
+   ],
+   "functions": [
+    "_mentions",
+    "extract_rules",
+    "extract_llm",
+    "extract"
+   ],
+   "internal_imports": [
+    "src.config",
+    "src.graph.llm",
+    "src.ingestion.models",
+    "src.ingestion.normalize"
+   ]
+  },
+  "src.ingestion.loaders": {
+   "file": "src/ingestion/loaders.py",
+   "lines": 57,
+   "classes": [],
+   "functions": [
+    "_fhir_to_text",
+    "load_file",
+    "load_corpus"
+   ],
+   "internal_imports": []
+  },
+  "src.ingestion.models": {
+   "file": "src/ingestion/models.py",
+   "lines": 45,
+   "classes": [
+    "Triple",
+    "Chunk",
+    "Entity",
+    "Edge"
+   ],
+   "functions": [],
+   "internal_imports": []
+  },
+  "src.ingestion.normalize": {
+   "file": "src/ingestion/normalize.py",
+   "lines": 53,
+   "classes": [
+    "Terminology"
+   ],
+   "functions": [
+    "_norm",
+    "get_terminology"
+   ],
+   "internal_imports": [
+    "src.config"
+   ]
+  },
+  "src.ingestion.pipeline": {
+   "file": "src/ingestion/pipeline.py",
+   "lines": 106,
+   "classes": [],
+   "functions": [
+    "build",
+    "main"
+   ],
+   "internal_imports": [
+    "src.config",
+    "src.ingestion.chunk",
+    "src.ingestion.embed",
+    "src.ingestion.extract",
+    "src.ingestion.loaders",
+    "src.ingestion.normalize",
+    "src.storage",
+    "src.storage.blob",
+    "src.storage.graph_store"
+   ]
+  },
+  "src.mcp_servers": {
+   "file": "src/mcp_servers/__init__.py",
+   "lines": 0,
+   "classes": [],
+   "functions": [],
+   "internal_imports": []
+  },
+  "src.mcp_servers.client": {
+   "file": "src/mcp_servers/client.py",
+   "lines": 78,
+   "classes": [],
+   "functions": [
+    "_connections",
+    "_run",
+    "_call_stdio",
+    "_decode",
+    "call"
+   ],
+   "internal_imports": [
+    "src.config",
+    "src.mcp_servers",
+    "src.mcp_servers.services"
+   ]
+  },
+  "src.mcp_servers.clinical_terminology": {
+   "file": "src/mcp_servers/clinical_terminology.py",
+   "lines": 22,
+   "classes": [],
+   "functions": [
+    "resolve_entities",
+    "lookup_code"
+   ],
+   "internal_imports": [
+    "src.mcp_servers",
+    "src.mcp_servers.services"
+   ]
+  },
+  "src.mcp_servers.cosmos_graph": {
+   "file": "src/mcp_servers/cosmos_graph.py",
+   "lines": 26,
+   "classes": [],
+   "functions": [
+    "get_neighbors",
+    "subgraph"
+   ],
+   "internal_imports": [
+    "src.mcp_servers",
+    "src.mcp_servers.services"
+   ]
+  },
+  "src.mcp_servers.services": {
+   "file": "src/mcp_servers/services.py",
+   "lines": 45,
+   "classes": [],
+   "functions": [
+    "resolve_entities",
+    "lookup_code",
+    "get_neighbors",
+    "subgraph",
+    "query_metrics",
+    "query_incidents"
+   ],
+   "internal_imports": [
+    "src",
+    "src.graph",
+    "src.graph.retrieval",
+    "src.ingestion.normalize",
+    "src.storage.graph_store",
+    "src.telemetry"
+   ]
+  },
+  "src.mcp_servers.telemetry_store": {
+   "file": "src/mcp_servers/telemetry_store.py",
+   "lines": 22,
+   "classes": [],
+   "functions": [
+    "query_metrics",
+    "query_incidents"
+   ],
+   "internal_imports": [
+    "src.mcp_servers",
+    "src.mcp_servers.services"
+   ]
+  },
+  "src.optimization": {
+   "file": "src/optimization/__init__.py",
+   "lines": 0,
+   "classes": [],
+   "functions": [],
+   "internal_imports": []
+  },
+  "src.optimization.cache": {
+   "file": "src/optimization/cache.py",
+   "lines": 180,
+   "classes": [
+    "_MemoryBackend",
+    "_RedisBackend",
+    "SemanticCache",
+    "SubgraphCache"
+   ],
+   "functions": [
+    "_cos",
+    "_get_backend",
+    "get_semantic_cache",
+    "get_subgraph_cache",
+    "reset_caches"
+   ],
+   "internal_imports": [
+    "src.config"
+   ]
+  },
+  "src.optimization.code_graph": {
+   "file": "src/optimization/code_graph.py",
+   "lines": 77,
+   "classes": [],
+   "functions": [
+    "_module_name",
+    "build_index",
+    "dependencies",
+    "main"
+   ],
+   "internal_imports": []
+  },
+  "src.optimization.tokens": {
+   "file": "src/optimization/tokens.py",
+   "lines": 50,
+   "classes": [
+    "TokenLedger"
+   ],
+   "functions": [
+    "count",
+    "reduction_pct"
+   ],
+   "internal_imports": [
+    "src.ingestion.chunk"
+   ]
+  },
+  "src.runtime": {
+   "file": "src/runtime.py",
+   "lines": 20,
+   "classes": [
+    "RuntimeState"
+   ],
+   "functions": [],
+   "internal_imports": []
+  },
+  "src.storage": {
+   "file": "src/storage/__init__.py",
+   "lines": 0,
+   "classes": [],
+   "functions": [],
+   "internal_imports": []
+  },
+  "src.storage.blob": {
+   "file": "src/storage/blob.py",
+   "lines": 45,
+   "classes": [],
+   "functions": [
+    "_client",
+    "enabled",
+    "upload_file",
+    "download_all"
+   ],
+   "internal_imports": [
+    "src.config"
+   ]
+  },
+  "src.storage.cosmos": {
+   "file": "src/storage/cosmos.py",
+   "lines": 131,
+   "classes": [
+    "CosmosGraphStore"
+   ],
+   "functions": [
+    "_throttle_aware"
+   ],
+   "internal_imports": [
+    "src.agents.sre",
+    "src.config"
+   ]
+  },
+  "src.storage.graph_store": {
+   "file": "src/storage/graph_store.py",
+   "lines": 128,
+   "classes": [
+    "GraphStore",
+    "MemoryGraphStore"
+   ],
+   "functions": [
+    "_check_tenant",
+    "get_store"
+   ],
+   "internal_imports": [
+    "src.config",
+    "src.storage.cosmos"
+   ]
+  },
+  "src.telemetry": {
+   "file": "src/telemetry.py",
+   "lines": 40,
+   "classes": [],
+   "functions": [
+    "_file",
+    "append",
+    "read"
+   ],
+   "internal_imports": [
+    "src.config"
+   ]
+  },
+  "src.tools": {
+   "file": "src/tools/__init__.py",
+   "lines": 1,
+   "classes": [],
+   "functions": [],
+   "internal_imports": [
+    "src.tools.clinical"
+   ]
+  },
+  "src.tools.clinical": {
+   "file": "src/tools/clinical.py",
+   "lines": 79,
+   "classes": [],
+   "functions": [
+    "_content_words",
+    "verify_claim",
+    "phi_redaction_scrubber",
+    "multi_hop_subgraph_retriever",
+    "citation_verifier"
+   ],
+   "internal_imports": [
+    "src.config",
+    "src.graph.evidence",
+    "src.mcp_servers",
+    "src.mcp_servers.client",
+    "src.optimization.cache",
+    "src.runtime",
+    "src.tools.phi"
+   ]
+  },
+  "src.tools.phi": {
+   "file": "src/tools/phi.py",
+   "lines": 31,
+   "classes": [],
+   "functions": [
+    "redact",
+    "contains_phi"
+   ],
+   "internal_imports": []
+  }
+ }
+}

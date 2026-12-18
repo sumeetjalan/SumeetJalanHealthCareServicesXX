@@ -1,0 +1,4 @@
+{"resourceType":"Bundle","type":"collection","entry":[
+ {"resource":{"resourceType":"MedicationKnowledge","id":"mk-warfarin","code":{"text":"warfarin"},"contraindication":[{"display":"fluconazole co-prescription without INR monitoring"}],"intendedUse":"atrial fibrillation"}},
+ {"resource":{"resourceType":"MedicationKnowledge","id":"mk-simva","code":{"text":"simvastatin"},"contraindication":[{"display":"clarithromycin"}]}}
+]}

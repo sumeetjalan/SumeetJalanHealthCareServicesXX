@@ -1,0 +1,22 @@
+[
+ {"id":"RXN:11289","name":"warfarin","type":"Drug","aliases":["Coumadin","Jantoven"],"codes":["RxNorm 11289"]},
+ {"id":"RXN:4450","name":"fluconazole","type":"Drug","aliases":["Diflucan"],"codes":["RxNorm 4450"]},
+ {"id":"RXN:83367","name":"atorvastatin","type":"Drug","aliases":["Lipitor"],"codes":["RxNorm 83367"]},
+ {"id":"RXN:21212","name":"clarithromycin","type":"Drug","aliases":["Biaxin"],"codes":["RxNorm 21212"]},
+ {"id":"RXN:6809","name":"metformin","type":"Drug","aliases":["Glucophage"],"codes":["RxNorm 6809"]},
+ {"id":"RXN:1114195","name":"rivaroxaban","type":"Drug","aliases":["Xarelto"],"codes":["RxNorm 1114195"]},
+ {"id":"RXN:36567","name":"simvastatin","type":"Drug","aliases":["Zocor"],"codes":["RxNorm 36567"]},
+ {"id":"RXN:703","name":"amiodarone","type":"Drug","aliases":["Pacerone","Cordarone"],"codes":["RxNorm 703"]},
+ {"id":"ENZ:CYP2C9","name":"CYP2C9","type":"Enzyme","aliases":["cytochrome P450 2C9"],"codes":[]},
+ {"id":"ENZ:CYP3A4","name":"CYP3A4","type":"Enzyme","aliases":["cytochrome P450 3A4"],"codes":[]},
+ {"id":"ICD:N18.4","name":"chronic kidney disease stage 4","type":"Condition","aliases":["CKD stage 4","CKD4","severe CKD"],"codes":["ICD-10 N18.4","N18.4"]},
+ {"id":"ICD:I48.91","name":"atrial fibrillation","type":"Condition","aliases":["AFib","AF"],"codes":["ICD-10 I48.91","I48.91"]},
+ {"id":"ICD:E11.9","name":"type 2 diabetes mellitus","type":"Condition","aliases":["T2DM","type 2 diabetes"],"codes":["ICD-10 E11.9","E11.9"]},
+ {"id":"ICD:E78.5","name":"hyperlipidemia","type":"Condition","aliases":["high cholesterol"],"codes":["ICD-10 E78.5","E78.5"]},
+ {"id":"POL:ANTICOAG-07","name":"Anticoagulant Prior Authorization Policy ANTICOAG-07","type":"Policy","aliases":["ANTICOAG-07","anticoagulant prior authorization policy"],"codes":[]},
+ {"id":"POL:RENAL-03","name":"Renal Dosing Review Policy RENAL-03","type":"Policy","aliases":["RENAL-03","renal dosing review policy"],"codes":[]},
+ {"id":"POL:STATIN-02","name":"High-Intensity Statin Step Therapy Policy STATIN-02","type":"Policy","aliases":["STATIN-02","statin step therapy policy"],"codes":[]},
+ {"id":"POL:HIPAA-164.514","name":"HIPAA De-identification Standard 164.514","type":"Policy","aliases":["HIPAA 164.514","HIPAA de-identification"],"codes":[]},
+ {"id":"POL:DISHA-PHI","name":"DISHA Digital Health Data Protection Policy","type":"Policy","aliases":["DISHA","DISHA privacy policy"],"codes":[]},
+ {"id":"CPT:85610","name":"Prothrombin time (INR) test","type":"Code","aliases":["INR monitoring","CPT 85610","PT/INR"],"codes":["CPT 85610"]}
+]
